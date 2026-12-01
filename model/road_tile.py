@@ -72,7 +72,7 @@ class Glace(RoadTile):
     """ Glace : faible traction, dérape presque toujours, presque aucun frottement. """
 
     def __init__(self, col, row):
-        super().__init__(col, row, (180, 230, 255), 0.2, 0.02, 0.05)
+        super().__init__(col, row, (180, 230, 255), 0.3, 0.02, 0.05)
 
 
 class Vide(RoadTile):
