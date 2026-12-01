@@ -12,8 +12,11 @@ CAR_REVERSE = 0.05          # Marche arrière : Plus lente que la marche avant
 CAR_FRICTION = 0.98
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
-CAR_SCALE = 0.7            # La voiture est dessinée en 50x30 puis réduite (~ 28x16 px)
-CAR_TURN_SPEED = 3
+CAR_SCALE = 0.7             # La voiture est dessinée en 50x30 puis réduite (~ 35x21 px)
+CAR_STEERING_SPEED = 4      # Degrés de braquage ajoutés par frame quand on tient la touche
+CAR_MAX_STEERING = 15       # Braquage maximal des roues, en degrés
+CAR_STEERING_RETURN = 0.8   # Les roues reviennent vers le centre quand on lâche (x0.8 par frame)
+CAR_WHEELBASE = 25          # Distance entre les essieux, en pixels
 
 
 class GameState:

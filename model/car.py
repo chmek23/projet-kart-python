@@ -2,7 +2,8 @@ import pygame
 import math
 from constants import (
     CAR_ACCELERATION, CAR_BRAKE, CAR_REVERSE, CAR_FRICTION,
-    CAR_TURN_SPEED, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_SCALE
+    CAR_MAX_STEERING, CAR_STEERING_RETURN, CAR_STEERING_SPEED,
+    CAR_WHEELBASE, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_SCALE
 )
 
 
@@ -24,6 +25,8 @@ class Car:
         La couleur de la carrosserie (rouge, vert, bleu).
     - sprite : pygame.Surface
         Le dessin de la voiture, pointant vers la droite.
+    - steering : float
+        L'angle de braquage des roues avant, en degrés (positif = vers la gauche).
     """
 
     def __init__(self, start_col: int, start_row: int, color: tuple[int, int, int]):
@@ -33,6 +36,7 @@ class Car:
         self.respawn_y = self.y
         self.speed: float = 0.0                             # Vitesse
         self.angle: float = 0.0                             # Orientation
+        self.steering: float = 0.0                          # Angle de braquage des roues, en degrés
         self.color = color
         self.sprite = self.build_sprite()
 
@@ -46,14 +50,13 @@ class Car:
         else : 
             self.speed -= CAR_REVERSE
 
-    def turn_left(self) -> None:
-        self.angle += CAR_TURN_SPEED
-
-    def turn_right(self) -> None:
-        self.angle -= CAR_TURN_SPEED
-
     def update_position(self) -> None:
         self.speed *= CAR_FRICTION  # On utilise les frottements car ils réduisent la vitesse
+        # Modèle bicyclette : La voiture pivote selon la vitesse et le braquage
+        rotation = self.speed * math.tan(math.radians(self.steering)) / CAR_WHEELBASE
+        self.angle += math.degrees(rotation)
+        # Quand on lâche les touches, les roues reviennent droites
+        self.steering *= CAR_STEERING_RETURN
         angle_rad = math.radians(self.angle)
         self.x += self.speed * math.cos(angle_rad)  # Partie horizontale
         self.y -= self.speed * math.sin(angle_rad)  # Partie verticale
@@ -67,6 +70,7 @@ class Car:
         self.y = self.respawn_y
         self.speed = 0.0
         self.angle = 0.0
+        self.steering = 0.0
 
     def build_sprite(self) -> pygame.Surface:
         """Dessine la voiture de dessus puis redimensionne la voiture en réduisant son image"""
@@ -97,3 +101,11 @@ class Car:
         rotated = pygame.transform.rotate(self.sprite, self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
+
+    def turn_left(self) -> None:
+        """Braque les roues vers la gauche, sans dépasser le braquage maximal."""
+        self.steering = min(self.steering + CAR_STEERING_SPEED, CAR_MAX_STEERING)
+
+    def turn_right(self) -> None:
+        """Braque les roues vers la droite, sans dépasser le braquage maximal."""
+        self.steering = max(self.steering - CAR_STEERING_SPEED, -CAR_MAX_STEERING)
