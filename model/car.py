@@ -3,7 +3,8 @@ import math
 from constants import (
     CAR_ACCELERATION, CAR_BRAKE, CAR_REVERSE, CAR_FRICTION,
     CAR_MAX_STEERING, CAR_STEERING_RETURN, CAR_STEERING_SPEED,
-    CAR_WHEELBASE, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_SCALE
+    CAR_WHEELBASE, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE, CAR_SCALE,
+    CAR_GRIP, CAR_DRIFT_FRICTION
 )
 
 
@@ -17,8 +18,12 @@ class Car:
         La position du centre de la voiture, en pixels.
     - respawn_x, respawn_y : float
         La position où la voiture réapparait quand elle sort de la carte.
-    - speed : float
-        La vitesse de la voiture, négative en marche arrière.
+    - vx, vy : float
+        La vitesse de la voiture dans le repère de l'écran, en pixels par frame.
+    - drifting : bool
+        True si la voiture est en train de déraper.
+    - traction : float
+        La traction du terrain sous la voiture (entre 0 et 1).
     - angle : float
         L'orientation de la voiture en degrés (0 = vers la droite, sens trigonométrique).
     - color: tuple[int, int, int]
@@ -34,32 +39,67 @@ class Car:
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2     # Position verticale (en pixels)
         self.respawn_x = self.x
         self.respawn_y = self.y
-        self.speed: float = 0.0                             # Vitesse
-        self.angle: float = 0.0                             # Orientation
-        self.steering: float = 0.0                          # Angle de braquage des roues, en degrés
+        self.vx: float = 0.0
+        self.vy: float = 0.0
+        self.drifting: bool = False
+        self.traction: float = 1.0
+        self.angle: float = 0.0
+        self.steering: float = 0.0
         self.color = color
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
-        self.speed += CAR_ACCELERATION
+        """ Augmente la vitesse vers l'avant, selon la traction du terrain. """
+        v_long, v_lat = self.get_local_speed()
+        self.set_local_speed(v_long + CAR_ACCELERATION * self.traction, v_lat)
 
     def brake(self) -> None:
-        """Freine si la voiture avance, sinon la fait reculer."""
-        if self.speed > 0:
-            self.speed -= CAR_BRAKE
-        else : 
-            self.speed -= CAR_REVERSE
+        """Freine si la voiture avance, sinon la fait reculer doucement."""
+        v_long, v_lat = self.get_local_speed()
+        if v_long > 0:
+            v_long -= CAR_BRAKE * self.traction
+        else: 
+            v_long -= CAR_REVERSE * self.traction
+        self.set_local_speed(v_long, v_lat)
 
-    def update_position(self) -> None:
-        self.speed *= CAR_FRICTION  # On utilise les frottements car ils réduisent la vitesse
-        # Modèle bicyclette : La voiture pivote selon la vitesse et le braquage
-        rotation = self.speed * math.tan(math.radians(self.steering)) / CAR_WHEELBASE
+    def update_position(self, terrain) -> None:
+        """ Fait pivoter la voiture, gère l'adhérence ou le dérapage, puis la déplace.
+        
+        Paramètres :
+        ----------
+        - terrain : RoadTile
+            La case sous la voiture, qui donne la traction et les valeurs de dérapage.
+        """
+        self.traction = terrain.traction
+
+        # Rotation, avec la vitesse vers l'avant
+        v_long, v_lat = self.get_local_speed()
+        rotation = v_long * math.tan(math.radians(self.steering)) / CAR_WHEELBASE
         self.angle += math.degrees(rotation)
-        # Quand on lâche les touches, les roues reviennent droites
         self.steering *= CAR_STEERING_RETURN
-        angle_rad = math.radians(self.angle)
-        self.x += self.speed * math.cos(angle_rad)  # Partie horizontale
-        self.y -= self.speed * math.sin(angle_rad)  # Partie verticale
+
+        # La voiture a tourné, mais pas (vx, vy)
+        # Dans le nouveau repère de la voiture, une vitesse latérale apparaît.
+
+        v_long, v_lat = self.get_local_speed()
+
+        # Dérapage selon le terrain
+        seuil = terrain.seuil_derapage * CAR_GRIP
+        if abs(v_lat) <= seuil:
+            self.drifting = False
+            v_lat = 0.0     # Les pneus adhèrent : pas de glissement
+        else: 
+            self.drifting = True
+            v_lat *= 1 - terrain.frottement_derapage * CAR_DRIFT_FRICTION   # Frottement du sol
+
+        # Frottements de l'air, dans toutes les directions
+        v_long *= CAR_FRICTION
+        v_lat *= CAR_FRICTION
+
+        # Retour dans le repère de l'ecran, puis déplacement
+        self.set_local_speed(v_long, v_lat)
+        self.x += self.vx
+        self.y += self.vy
 
     def respawn(self) -> None:
         """
@@ -68,9 +108,15 @@ class Car:
         """
         self.x = self.respawn_x
         self.y = self.respawn_y
-        self.speed = 0.0
+        self.stop()
+        self.drifting = False
         self.angle = 0.0
         self.steering = 0.0
+
+    def stop(self) -> None:
+        """ Arrête complètement la voiture. """
+        self.vx = 0.0
+        self.vy = 0.0
 
     def build_sprite(self) -> pygame.Surface:
         """Dessine la voiture de dessus puis redimensionne la voiture en réduisant son image"""
@@ -109,3 +155,37 @@ class Car:
     def turn_right(self) -> None:
         """Braque les roues vers la droite, sans dépasser le braquage maximal."""
         self.steering = max(self.steering - CAR_STEERING_SPEED, -CAR_MAX_STEERING)
+
+    def get_local_speed(self) -> tuple[float, float]:
+        """ Découpe la vitesse dans le repère de la voiture.
+        
+        Retourne :
+        ----------
+        - tuple[float, float]
+            La vitesse longitudinale (vers l'avant) et la vitesse latérale (vers la gauche).
+        """
+        a = math.radians(self.angle)
+        v_long = self.vx * math.cos(a) - self.vy * math.sin(a)
+        v_lat = -self.vx * math.sin(a) - self.vy * math.cos(a)
+        return v_long, v_lat
+
+    def set_local_speed(self, v_long: float, v_lat: float) -> None:
+        """ Recalcule vx et vy à partir des vitesses dans le repère de la voiture.
+        
+        Paramètres :
+        ----------
+        - v_long : float
+            La vitesse vers l'avant de la voiture.
+        - v_lat : float
+            La vitesse vers la gauche de la voiture.
+        """
+        a = math.radians(self.angle)
+        self.vx = v_long * math.cos(a) - v_lat * math.sin(a)
+        self.vy = -v_long * math.sin(a) - v_lat * math.cos(a)
+
+    @property
+    def speed(self) -> float:
+        """ Vitesse vers l'avant de la voiture (négative en marche arrière)."""
+        return self.get_local_speed()[0]
+
+    

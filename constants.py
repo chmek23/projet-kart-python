@@ -17,6 +17,8 @@ CAR_STEERING_SPEED = 4      # Degrés de braquage ajoutés par frame quand on ti
 CAR_MAX_STEERING = 15       # Braquage maximal des roues, en degrés
 CAR_STEERING_RETURN = 0.8   # Les roues reviennent vers le centre quand on lâche (x0.8 par frame)
 CAR_WHEELBASE = 25          # Distance entre les essieux, en pixels
+CAR_GRIP = 0.15             # Glissement max (px/frame) tenu par les pneus.
+CAR_DRIFT_FRICTION = 0.15   # Force du frottement du sol pendant un dérapage
 
 
 class GameState:

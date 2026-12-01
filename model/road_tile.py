@@ -58,21 +58,21 @@ class Herbe(RoadTile):
     """ Herbe : traction moyenne, facile de déraper, frottement important en dérapage. """
 
     def __init__(self, col, row):
-        super().__init__(col, row, (60, 160, 60), 0.6, 0.5, 0.7)
+        super().__init__(col, row, (60, 160, 60), 0.6, 0.3, 0.7)
 
 
 class Terre(RoadTile):
     """ Terre : traction moyenne, très facile de déraper, frottement moyen en dérapage. """
 
     def __init__(self, col, row):
-        super().__init__(col, row, (140, 90, 50), 0.5, 0.3, 0.5)
+        super().__init__(col, row, (140, 90, 50), 0.5, 0.15, 0.5)
 
 
 class Glace(RoadTile):
     """ Glace : faible traction, dérape presque toujours, presque aucun frottement. """
 
     def __init__(self, col, row):
-        super().__init__(col, row, (180, 230, 255), 0.2, 0.05, 0.05)
+        super().__init__(col, row, (180, 230, 255), 0.2, 0.02, 0.05)
 
 
 class Vide(RoadTile):

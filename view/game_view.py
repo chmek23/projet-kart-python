@@ -89,3 +89,5 @@ class GameView:
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
+            if car.drifting :
+                pygame.draw.circle(self.screen, (255, 220, 0), (int(car.x), int(car.y)), 22, 2)
