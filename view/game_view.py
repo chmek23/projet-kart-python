@@ -5,7 +5,7 @@ from constants import (
     GameState
 )
 from model.game_model import GameModel
-
+from constants import TITLE_SIZE
 
 class GameView:
     """ Classe qui dessine l'état du modèle à l'écran, sans jamais le modifier.
@@ -81,13 +81,38 @@ class GameView:
             return
 
         for row_idx, row in enumerate(model.circuit.grid):
+            row = model.circuit.grid[row_idx]
             for col_idx, tile in enumerate(row):
                 sprite = tile.get_sprite(TILE_SIZE)
                 self.screen.blit(
                     sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
+                
+        for col, row in model.finish_line :
+            rect = pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+            pygame.draw.rect(self.screen, (255, 255, 255), rect, 4)
+
+        for col, row in model.checkpoints:
+            cx = col * TILE_SIZE + TILE_SIZE // 2
+            cy = row * TILE_SIZE + TILE_SIZE // 2
+            pygame.draw.circle(self.screen, (255, 220, 0), (cx, cy), TILE_SIZE // 4, 3)
 
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
             if car.drifting :
                 pygame.draw.circle(self.screen, (255, 220, 0), (int(car.x), int(car.y)), 22, 2)
+
+        for i in range(len(model.car_laps)):
+            tours = model.car_laps[i]
+            texte = "J" + str(i + 1) + " : Tour " + str(tours) + "/" + str(model.laps_to_win)
+            surf_hud = self.font.render(texte, True, COLOR_TEXT)
+            self.screen.blit(surf_hud, (16, 12 + i * 32))
+
+        if model.winner is not None:
+            msg = "Joueur " + str(model.winner) + " a gagne !"
+            box = pygame.Rect(WINDOW_WIDTH // 2 - 190, WINDOW_HEIGHT // 2 - 40, 380, 80)
+            pygame.draw.rect(self.screen, COLOR_PANEL, box, border_radius=10)
+            pygame.draw.rect(self.screen, COLOR_ACCENT, box, 3, border_radius=10)
+            surf_win = self.font.render(msg, True, COLOR_ACCENT)
+            self.screen.blit(surf_win, surf_win.get_rect(center=box.center))
+
