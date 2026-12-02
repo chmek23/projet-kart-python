@@ -62,8 +62,27 @@ class GameModel:
 
         self.circuit = Circuit(grid=grid)
         self.finish_line = [(8, 1), (8, 2), (8, 3)]
-        self.checkpoints = [(29, 10), (15, 19), (3, 10)]
         
+        check11 = [(28, 10), (29, 10), (30, 10)]
+        check12 = [(14, 20), (15, 20), (16, 20)]
+        check13 = [(1, 10), (2, 10), (3, 10)]
+
+        check21 = [(28, 10), (29, 10), (30, 10)]
+        check22 = [(14, 20), (15, 20), (16, 20)]
+        check23 = [(1, 10), (2, 10), (3, 10)]
+
+        check31 = [(28, 10), (29, 10), (30, 10)]
+        check32 = [(14, 20), (15, 20), (16, 20)]
+        check33 = [(1, 10), (2, 10), (3, 10)] 
+        
+        self.checkpoints = [check11, check12, check13]
+        
+        if "circuit2" in fichier :
+            self.checkpoints = [check21, check22, check23]
+
+        elif "circuit3" in fichier :
+            self.checkpoints = [check31, check32, check33]
+            
         self.spawn_car()
 
     def spawn_car(self) -> None:
@@ -96,11 +115,17 @@ class GameModel:
             case = (tile.col, tile.row)
             
             # Si la voiture passe sur un point de passage, on l'enregistre
-            if case in self.checkpoints:
-                self.car_checkpoints[i].add(case)
+            for cp_idx in range(len(self.checkpoints)) :
+                ligne_cp = self.checkpoints[cp_idx]
+                if case in ligne_cp :
+                    self.car_checkpoints[i].add(cp_idx)
                 
             # Si elle passe sur la ligne d'arrivée après tous les points de passage : +1 tour
             if case in self.finish_line:
                 if len(self.car_checkpoints[i]) == len(self.checkpoints):
                     self.car_laps[i] = self.car_laps[i] + 1
                     self.car_checkpoints[i].clear()
+                    
+                    if self.car_laps[i] >= self.laps_to_win and self.winner is None :
+                        self.winner = i + 1
+                        return
