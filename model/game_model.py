@@ -100,7 +100,12 @@ class GameModel:
         ou sort de la carte, et la bloque si elle touche un mur."""
         if self.state != GameState.RACING or self.circuit is None:
             return
-
+            
+        if self.winner is not None :
+            for car in self.cars :
+                car.stop()
+            return
+            
         for i in range(len(self.cars)) :
             car = self.cars[i]
             terrain = self.circuit.get_tile_at_pixel(car.x, car.y)  # La case sous la voiture
