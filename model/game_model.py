@@ -82,7 +82,9 @@ class GameModel:
 
         elif "circuit3" in fichier :
             self.checkpoints = [check31, check32, check33]
-            
+
+        self.winner = None
+        
         self.spawn_car()
 
     def spawn_car(self) -> None:
