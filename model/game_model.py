@@ -30,6 +30,7 @@ class GameModel:
         self.circuits = ["circuits/circuit1.txt", "circuits/circuit2.txt", "circuits/circuit3.txt"]
         self.circuit_names = ["Facile", "Moyen", "Difficile"]
         self.selected = 0
+        self.winner = None
         
         # Réglages de la course (points de passage, arrivée, tours)
         self.laps_to_win = 3
@@ -37,7 +38,7 @@ class GameModel:
         self.finish_line: list[tuple[int, int]] = []
 
         # Suivi par voiture : tours validés et checkpoints franchis sur le tour en cours
-        self.car_laps: list[int] = []
+        self.car_laps: [0, 0]
         self.car_checkpoints: list[set[tuple[int, int]]] = []
 
     def load_circuit(self, fichier="circuits/circuit1.txt") -> None:
