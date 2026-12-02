@@ -5,7 +5,7 @@ from constants import (
     GameState
 )
 from model.game_model import GameModel
-from constants import TITLE_SIZE
+# from constants import TITLE_SIZE
 
 class GameView:
     """ Classe qui dessine l'état du modèle à l'écran, sans jamais le modifier.
