@@ -30,6 +30,15 @@ class GameModel:
         self.circuits = ["circuits/circuit1.txt", "circuits/circuit2.txt", "circuits/circuit3.txt"]
         self.circuit_names = ["Facile", "Moyen", "Difficile"]
         self.selected = 0
+        
+        # Réglages de la course (points de passage, arrivée, tours)
+        self.laps_to_win = 3
+        self.checkpoints: list[tuple[int, int]] = []
+        self.finish_line: list[tuple[int, int]] = []
+
+        # Suivi par voiture : tours validés et checkpoints franchis sur le tour en cours
+        self.car_laps: list[int] = []
+        self.car_checkpoints: list[set[tuple[int, int]]] = []
 
     def load_circuit(self, fichier="circuits/circuit1.txt") -> None:
         """ Crée le circuit à partir d'un fichier texte, puis place les voitures.
@@ -51,6 +60,9 @@ class GameModel:
             grid.append(ligne)
 
         self.circuit = Circuit(grid=grid)
+        self.finish_line = [(8, 1), (8, 2), (8, 3)]
+        self.checkpoints = [(29, 10), (15, 19), (3, 10)]
+        
         self.spawn_car()
 
     def spawn_car(self) -> None:
@@ -59,6 +71,9 @@ class GameModel:
             Car(7, 1, (255, 0, 0)),     # Joueur 1 : rouge
             Car(7, 2, (0, 120, 255)),   # Joueur 2 : bleu
         ]
+        
+        self.car_laps = [0, 0]
+        self.car_checkpoints = [set(), set()]
 
     def update(self) -> None:
         """ Déplace chaque voiture, et la fait réapparaître si elle tombe dans le vide
@@ -66,7 +81,8 @@ class GameModel:
         if self.state != GameState.RACING or self.circuit is None:
             return
 
-        for car in self.cars:
+        for i in range(len(self.cars)) :
+            car = self.cars[i]
             terrain = self.circuit.get_tile_at_pixel(car.x, car.y)  # La case sous la voiture
             ancien_x, ancien_y = car.x, car.y
             car.update_position(terrain)
@@ -76,3 +92,14 @@ class GameModel:
             elif isinstance(tile, Mur):    # Contre un mur : la voiture reste à sa place
                 car.x, car.y = ancien_x, ancien_y
                 car.stop()
+            case = (tile.col, tile.row)
+            
+            # Si la voiture passe sur un point de passage, on l'enregistre
+            if case in self.checkpoints:
+                self.car_checkpoints[i].add(case)
+                
+            # Si elle passe sur la ligne d'arrivée après tous les points de passage : +1 tour
+            if case in self.finish_line:
+                if len(self.car_checkpoints[i]) == len(self.checkpoints):
+                    self.car_laps[i] = self.car_laps[i] + 1
+                    self.car_checkpoints[i].clear()
