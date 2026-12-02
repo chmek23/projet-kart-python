@@ -90,11 +90,26 @@ class GameView:
         for col, row in model.finish_line :
             rect = pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE)
             pygame.draw.rect(self.screen, (255, 255, 255), rect, 4)
-
+'''
         for col, row in model.checkpoints:
             cx = col * TILE_SIZE + TILE_SIZE // 2
             cy = row * TILE_SIZE + TILE_SIZE // 2
             pygame.draw.circle(self.screen, (255, 220, 0), (cx, cy), TILE_SIZE // 4, 3)
+'''
+
+        for ligne_cp in model.checkpoints:
+            if len(ligne_cp) >= 2:
+                premier = ligne_cp[0]
+                dernier = ligne_cp[-1]
+                x1 = premier[0] * TILE_SIZE + TILE_SIZE // 2
+                y1 = premier[1] * TILE_SIZE + TILE_SIZE // 2
+                x2 = dernier[0] * TILE_SIZE + TILE_SIZE // 2
+                y2 = dernier[1] * TILE_SIZE + TILE_SIZE // 2
+                pygame.draw.line(self.screen, (255, 220, 0), (x1, y1), (x2, y2), 5)
+
+            for col, row in ligne_cp:
+                rect = pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                pygame.draw.rect(self.screen, (255, 220, 0), rect, 2)
 
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
