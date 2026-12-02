@@ -110,7 +110,11 @@ class GameController:
         """
         if self.model.state != GameState.RACING:
             return
-
+            
+        else : 
+            if self.model.winner is not None :
+                return
+            
         # zip associe la voiture 1 au clavier du joueur 1, et la voiture 2 au clavier du joueur 2
         for car, handler in zip(self.model.cars, self.input_handlers):
             self.apply_input(car, handler.get_inputs())
