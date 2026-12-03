@@ -39,6 +39,7 @@ class Car:
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2     # Position verticale (en pixels)
         self.respawn_x = self.x
         self.respawn_y = self.y
+        self.respawn_angle = 0.0
         self.vx: float = 0.0
         self.vy: float = 0.0
         self.drifting: bool = False
@@ -110,7 +111,7 @@ class Car:
         self.y = self.respawn_y
         self.stop()
         self.drifting = False
-        self.angle = 0.0
+        self.angle = self.respawn_angle
         self.steering = 0.0
 
     def stop(self) -> None:
