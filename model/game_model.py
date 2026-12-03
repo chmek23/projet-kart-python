@@ -116,6 +116,7 @@ class GameModel:
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
             if tile is None or isinstance(tile, Vide):    # Hors de la carte ou sur du vide
                 car.respawn()
+                continue    # La voiture est replacée : rien d'autre à vérifier
             elif isinstance(tile, Mur):    # Contre un mur : la voiture reste à sa place
                 car.x, car.y = ancien_x, ancien_y
                 car.stop()
@@ -126,7 +127,8 @@ class GameModel:
                 ligne_cp = self.checkpoints[cp_idx]
                 if case in ligne_cp :
                     self.car_checkpoints[i].add(cp_idx)
-                
+                    car.respawn_x = car.x   # Le vide renverra ici
+                    car.respawn_y = car.y
             # Si elle passe sur la ligne d'arrivée après tous les points de passage : +1 tour
             if case in self.finish_line:
                 if len(self.car_checkpoints[i]) == len(self.checkpoints):
