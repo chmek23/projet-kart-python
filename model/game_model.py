@@ -129,6 +129,7 @@ class GameModel:
                     self.car_checkpoints[i].add(cp_idx)
                     car.respawn_x = car.x   # Le vide renverra ici
                     car.respawn_y = car.y
+                    car.respawn_angle = car.angle
             # Si elle passe sur la ligne d'arrivée après tous les points de passage : +1 tour
             if case in self.finish_line:
                 if len(self.car_checkpoints[i]) == len(self.checkpoints):
