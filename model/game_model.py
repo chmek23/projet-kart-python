@@ -45,8 +45,8 @@ class GameModel:
         self.car_checkpoints: list[set[tuple[int, int]]] = []
 
         self.last_respawn = [
-            (7, 1, getattr(self.cars[0], "angle", 0)),
-            (7, 2, getattr(self.cars[1], "angle", 0)),
+            (7, 1, 0),
+            (7, 2, 0),
         ]
 
     def load_circuit(self, fichier="circuits/circuit1.txt") -> None:
