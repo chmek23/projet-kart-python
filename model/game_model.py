@@ -132,6 +132,7 @@ class GameModel:
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
             
             # Hors de la carte ou sur du vide : réapparition à l'arrêt au dernier checkpoint
+            # Hors de la carte ou sur du vide : réapparition à l'arrêt au dernier checkpoint
             if tile is None or isinstance(tile, Vide):
                 if i < len(self.last_respawn):
                     respawn_col, respawn_row, respawn_angle = self.last_respawn[i]
@@ -143,8 +144,6 @@ class GameModel:
                 if hasattr(car, "angle"):
                     car.angle = respawn_angle
                 car.stop()
-                if hasattr(car, "speed"):
-                    car.speed = 0.0
                 if hasattr(car, "drifting"):
                     car.drifting = False
                 continue    # La voiture est replacée : rien d'autre à vérifier
