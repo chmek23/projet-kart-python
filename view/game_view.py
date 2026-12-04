@@ -114,9 +114,7 @@ class GameView:
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
-            if car.drifting :
-                pygame.draw.circle(self.screen, (255, 220, 0), (int(car.x), int(car.y)), 22, 2)
-
+        
         for i in range(len(model.car_laps)):
             tours = model.car_laps[i]
             texte = "J" + str(i + 1) + " : Tour " + str(tours) + "/" + str(model.laps_to_win)
