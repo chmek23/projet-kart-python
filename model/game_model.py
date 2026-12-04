@@ -126,7 +126,6 @@ class GameModel:
     def update(self, dt = 1/60) -> None:
         """ Déplace chaque voiture, et la fait réapparaître si elle tombe dans le vide
         ou sort de la carte, et la bloque si elle touche un mur."""
-        dt = 1 / FPS    # Durée d'une image, en secondes
         if self.state != GameState.RACING or self.circuit is None:
             return
             
@@ -162,7 +161,7 @@ class GameModel:
             if self.boost_timers[i] > 0:    # Boost en cours : la voiture garde une grande vitesse
                 self.boost_timers[i] -= 1
                 v_long, v_lat = car.get_local_speed()
-                car.set_local_speed(8, v_lat)
+                car.set_local_speed(5.5, v_lat)
             terrain = self.circuit.get_tile_at_pixel(car.x, car.y)  # La case sous la voiture
             ancien_x, ancien_y = car.x, car.y
             car.update_position(terrain)
@@ -181,6 +180,7 @@ class GameModel:
                 if hasattr(car, "angle"):
                     car.angle = respawn_angle
                 car.stop()
+                self.boost_timers[i] = 0   # Le boost s'arrête dans le vide
                 if hasattr(car, "drifting"):
                     car.drifting = False
                 continue    # La voiture est replacée : rien d'autre à vérifier
@@ -188,8 +188,9 @@ class GameModel:
             elif isinstance(tile, Mur):    # Contre un mur : la voiture reste à sa place
                 car.x, car.y = ancien_x, ancien_y
                 car.stop()
+                self.boost_timers[i] = 0   # Le boost s'arrête contre un mur
             elif isinstance(tile, Boost):    # Champignon ramassé : boost de 1,5 seconde
-                self.boost_timers[i] = int(1.5 * FPS)
+                self.boost_timers[i] = FPS // 2
                 self.circuit.grid[tile.row][tile.col] = Route(tile.col, tile.row)
                 self.ramasses.append([tile.col, tile.row, 5 * FPS])
             case = (tile.col, tile.row)
