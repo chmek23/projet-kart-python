@@ -126,6 +126,7 @@ class GameModel:
                 respawn_col, respawn_row = self.last_respawn[i]
                 car.x = respawn_col * TILE_SIZE + TILE_SIZE / 2
                 car.y = respawn_row * TILE_SIZE + TILE_SIZE / 2
+                car.stop()
                 continue    # La voiture est replacée : rien d'autre à vérifier
                 
             elif isinstance(tile, Mur):    # Contre un mur : la voiture reste à sa place
