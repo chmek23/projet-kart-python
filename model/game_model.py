@@ -131,13 +131,22 @@ class GameModel:
             car.update_position(terrain)
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
             
-            if tile is None or isinstance(tile, Vide):    # Hors de la carte ou sur du vide
-                respawn_col, respawn_row = self.last_respawn[i]
+            # Hors de la carte ou sur du vide : réapparition à l'arrêt au dernier checkpoint
+            if tile is None or isinstance(tile, Vide):
+                if i < len(self.last_respawn):
+                    respawn_col, respawn_row, respawn_angle = self.last_respawn[i]
+                else:
+                    respawn_col, respawn_row, respawn_angle = (7, 1, 0)
+
                 car.x = respawn_col * TILE_SIZE + TILE_SIZE / 2
                 car.y = respawn_row * TILE_SIZE + TILE_SIZE / 2
                 if hasattr(car, "angle"):
                     car.angle = respawn_angle
                 car.stop()
+                if hasattr(car, "speed"):
+                    car.speed = 0.0
+                if hasattr(car, "drifting"):
+                    car.drifting = False
                 continue    # La voiture est replacée : rien d'autre à vérifier
                 
             elif isinstance(tile, Mur):    # Contre un mur : la voiture reste à sa place
