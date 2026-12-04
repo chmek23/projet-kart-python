@@ -5,7 +5,7 @@ from constants import (
     GameState
 )
 from model.game_model import GameModel
-# from constants import TITLE_SIZE
+
 
 class GameView:
     """ Classe qui dessine l'état du modèle à l'écran, sans jamais le modifier.
@@ -16,6 +16,8 @@ class GameView:
         La fenêtre dans laquelle on dessine.
     - font : pygame.font.Font
         La police utilisée pour les textes.
+    - countdown_font : pygame.font.Font
+        La grande police du décompte de départ.
     """
 
     def __init__(self, screen: pygame.Surface):
@@ -91,12 +93,6 @@ class GameView:
         for col, row in model.finish_line :
             rect = pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE)
             pygame.draw.rect(self.screen, (255, 255, 255), rect, 4)
-        '''
-        for col, row in model.checkpoints:
-            cx = col * TILE_SIZE + TILE_SIZE // 2
-            cy = row * TILE_SIZE + TILE_SIZE // 2
-            pygame.draw.circle(self.screen, (255, 220, 0), (cx, cy), TILE_SIZE // 4, 3)
-        '''
 
         for ligne_cp in model.checkpoints:
             if len(ligne_cp) >= 2:
@@ -111,6 +107,13 @@ class GameView:
             for col, row in ligne_cp:
                 rect = pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE)
                 pygame.draw.rect(self.screen, (255, 220, 0), rect, 2)
+
+        # Blocs de départ : une case encadrée avec le numéro du joueur
+        for numero, (col, row) in enumerate(model.start_positions, start=1):
+            rect = pygame.Rect(col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+            pygame.draw.rect(self.screen, (255, 255, 255), rect, 2)
+            surf_num = self.font.render(str(numero), True, (255, 255, 255))
+            self.screen.blit(surf_num, surf_num.get_rect(center=rect.center))
 
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
@@ -140,4 +143,3 @@ class GameView:
             surf_cd = self.countdown_font.render(label_depart, True, COLOR_ACCENT)
             rect_cd = surf_cd.get_rect(center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2 - 40))
             self.screen.blit(surf_cd, rect_cd)
-

@@ -9,7 +9,7 @@ GRID_ROWS = 24
 CAR_ACCELERATION = 0.1
 CAR_BRAKE = 0.3             # Freinage : 3 fois plus fort que l'accélération
 CAR_REVERSE = 0.05          # Marche arrière : Plus lente que la marche avant
-CAR_FRICTION = 0.98
+CAR_FRICTION = 0.995        # Frottement de l'air : part de la vitesse gardée à chaque image
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
 CAR_SCALE = 0.7             # La voiture est dessinée en 50x30 puis réduite (~ 35x21 px)
@@ -19,6 +19,8 @@ CAR_STEERING_RETURN = 0.8   # Les roues reviennent vers le centre quand on lâch
 CAR_WHEELBASE = 25          # Distance entre les essieux, en pixels
 CAR_GRIP = 0.15             # Glissement max (px/frame) tenu par les pneus.
 CAR_DRIFT_FRICTION = 0.15   # Force du frottement du sol pendant un dérapage
+CAR_COLLISION_DISTANCE = 24  # Distance (px) entre deux voitures qui se touchent
+WALL_BOUNCE = 0.3           # Part de la vitesse renvoyée quand une voiture rebondit sur un mur
 
 
 class GameState:

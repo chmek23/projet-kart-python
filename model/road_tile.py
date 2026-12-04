@@ -23,7 +23,12 @@ class RoadTile(ABC):
         Frottement subi par la voiture quand elle dérape (entre 0 et 1).
     - sprite : pygame.Surface | None
         Le dessin de la case, créé une seule fois.
+    - roulement : float (attribut de classe)
+        Part de la vitesse gardée à chaque image à cause du frottement de roulement
+        (1 = aucun frottement). Redéfini par les terrains qui freinent plus ou moins.
     """
+
+    roulement = 0.985
 
     @abstractmethod
     def __init__(self, col, row, color, traction, seuil_derapage, frottement_derapage):
@@ -57,6 +62,7 @@ class Route(RoadTile):
 class Herbe(RoadTile):
     """ Herbe : traction moyenne, facile de déraper, frottement important en dérapage. """
 
+
     def __init__(self, col, row):
         super().__init__(col, row, (60, 160, 60), 0.6, 0.3, 0.7)
 
@@ -64,12 +70,15 @@ class Herbe(RoadTile):
 class Terre(RoadTile):
     """ Terre : traction moyenne, très facile de déraper, frottement moyen en dérapage. """
 
+
     def __init__(self, col, row):
         super().__init__(col, row, (140, 90, 50), 0.5, 0.15, 0.5)
 
 
 class Glace(RoadTile):
     """ Glace : faible traction, dérape presque toujours, presque aucun frottement. """
+
+    roulement = 0.998   # Presque aucun frottement : la voiture garde sa vitesse
 
     def __init__(self, col, row):
         super().__init__(col, row, (180, 230, 255), 0.3, 0.02, 0.05)

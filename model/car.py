@@ -94,8 +94,9 @@ class Car:
             v_lat *= 1 - terrain.frottement_derapage * CAR_DRIFT_FRICTION   # Frottement du sol
 
         # Frottements de l'air, dans toutes les directions
-        v_long *= CAR_FRICTION
-        v_lat *= CAR_FRICTION
+        # Frottement de roulement, qui dépend du terrain (presque nul sur la glace)
+        v_long *= CAR_FRICTION * terrain.roulement
+        v_lat *= CAR_FRICTION * terrain.roulement
 
         # Retour dans le repère de l'ecran, puis déplacement
         self.set_local_speed(v_long, v_lat)
@@ -113,6 +114,12 @@ class Car:
         self.drifting = False
         self.angle = self.respawn_angle
         self.steering = 0.0
+
+    def set_respawn_point(self) -> None:
+        """ Retient la position et l'orientation actuelles comme point de réapparition. """
+        self.respawn_x = self.x
+        self.respawn_y = self.y
+        self.respawn_angle = self.angle
 
     def stop(self) -> None:
         """ Arrête complètement la voiture. """
