@@ -123,7 +123,7 @@ class GameModel:
             start_angle = getattr(car, "angle", 0)
             self.last_respawn.append((start_col, start_row, start_angle))
 
-    def update(self) -> None:
+    def update(self, dt = 1/60) -> None:
         """ Déplace chaque voiture, et la fait réapparaître si elle tombe dans le vide
         ou sort de la carte, et la bloque si elle touche un mur."""
         dt = 1 / FPS    # Durée d'une image, en secondes
