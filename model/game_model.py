@@ -105,7 +105,13 @@ class GameModel:
         self.car_laps = [0, 0]
         self.car_checkpoints = [set(), set()]
 
-        self.last_respawn = [(7,1), (7,2)]
+        self.last_respawn = []
+        
+        for car in self.cars:
+            start_col = getattr(car, "start_col", 7)
+            start_row = getattr(car, "start_row", 1)
+            start_angle = getattr(car, "angle", 0)
+            self.last_respawn.append((start_col, start_row, start_angle))
 
     def update(self) -> None:
         """ Déplace chaque voiture, et la fait réapparaître si elle tombe dans le vide
