@@ -115,3 +115,9 @@ Utilisation d'une IA pour m'aider sur ma partie (explication du sujet, conceptio
 écriture du code, débogage et docstrings).
 
 ### Liam Bazabas-Ducap
+
+Utilisation d'une IA pour :
+
+- m'organiser dans les étapes à suivre concernant ma partie
+- générer une partie du code, principalement la manière dont la voiture réapparait au dernier checkpoint
+- m'aider à débugger le code en cas d'erreurs de compilation
