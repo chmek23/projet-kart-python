@@ -111,11 +111,11 @@ class GameController:
         if self.model.state != GameState.RACING:
             return
         
-        dt = self.clock.get_time() / 1000.0   
-        else : 
-            if not self.model.race_started or self.model.winner is not None :
-                self.model.update(dt)
-                return
+        dt = self.clock.get_time() / 1000.0    
+        
+        if not self.model.race_started or self.model.winner is not None :
+            self.model.update(dt)
+            return
             
         # zip associe la voiture 1 au clavier du joueur 1, et la voiture 2 au clavier du joueur 2
         for car, handler in zip(self.model.cars, self.input_handlers):
