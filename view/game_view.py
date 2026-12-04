@@ -21,6 +21,7 @@ class GameView:
     def __init__(self, screen: pygame.Surface):
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.countdown_font = pygame.font.SysFont("Arial", 72, bold=True)
 
     def draw(self, model: GameModel) -> None:
         """ Dessine l'écran qui correspond à l'état du jeu (menu ou course).
@@ -128,4 +129,15 @@ class GameView:
             pygame.draw.rect(self.screen, COLOR_ACCENT, box, 3, border_radius=10)
             surf_win = self.font.render(msg, True, COLOR_ACCENT)
             self.screen.blit(surf_win, surf_win.get_rect(center=box.center))
+
+        label_depart = None
+        if not model.race_started:
+            label_depart = str(max(1, int(model.countdown_timer) + 1))
+        elif model.go_timer > 0:
+            label_depart = "GO !"
+
+        if label_depart is not None:
+            surf_cd = self.countdown_font.render(label_depart, True, COLOR_ACCENT)
+            rect_cd = surf_cd.get_rect(center=(WINDOW_WIDTH // 2, WINDOW_HEIGHT // 2 - 40))
+            self.screen.blit(surf_cd, rect_cd)
 
