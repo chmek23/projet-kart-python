@@ -100,6 +100,7 @@ class Mur(RoadTile):
         pygame.draw.line(surface, joint, (3 * quart, moitie), (3 * quart, tile_size), 2)
         return surface
 
+
 class Boost(RoadTile):
     """ Champignon boost posé sur la route : la voiture qui le ramasse est propulsée. """
 
