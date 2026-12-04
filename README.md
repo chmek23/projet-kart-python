@@ -94,32 +94,24 @@ Le code suit le patron MVC :
 ### Mehdi Chayek
 J'ai utilisé Claude (Anthropic) comme tuteur tout au long du projet :
 
-- **Traduire / expliquer le sujet** : oui. Explication de l'énoncé, du code de départ
-  (architecture MVC, boucle de jeu) et des notions du cours (classes, boucles,
-  dictionnaires, @property).
 - **Conception** : oui. Découpage du travail en étapes, choix du modèle physique
   (modèle bicyclette pour le braquage, vitesse en vecteur pour le dérapage).
 - **Écriture du code** : oui, en partie. L'IA m'a fourni des morceaux de code
-  (déplacement avec cos/sin, braquage, dérapage, dessin de la voiture) que j'ai
+  (braquage, dessin de la voiture) que j'ai
   intégrés, testés et adaptés. J'ai écrit d'autres parties à partir de ses
-  indications (freinage, virages, deuxième joueur, réapparition, touches des joueurs).
-  Le dernier jour, l'IA a écrit directement les chocs entre voitures, la réaction aux
-  murs, le frottement de roulement de la glace et une réorganisation de `game_model.py`
-  (découpage de `update` en plusieurs méthodes, corrections de bugs) ; je les ai testés
-  et j'ai choisi ce qu'on gardait.
-- **Débogage** : oui. Aide pour lire les messages d'erreur et trouver l'origine des bugs.
-- **Commentaires et docstrings** : oui. L'IA a rédigé la plupart des docstrings
-  au format du TP 5-6, que j'ai relues et complétées.
-- **Diagramme UML** : non (non demandé).
+  indications (déplacement avec cos/sin, freinage, virages, dérapage, deuxième joueur, réapparition, touches des joueurs).
+- **Commentaires et docstrings** : oui. L'IA a corrigé la synthaxe de certains de mes docstrings
 
-Ce que j'ai fait moi-même : intégrer et tester chaque étape dans le jeu, corriger
-les erreurs, régler la conduite (taille de la voiture, adhérence, traction de la
-glace, vitesses), gérer le dépôt git et vérifier le code des autres membres.
+Pour comprendre le modèle bicyclette utilisé pour le braquage, j'ai aussi consulté :
+- une vidéo : https://www.youtube.com/watch?v=HqNdBiej23I
+- l'article *The kinematic bicycle model: A consistent model for planning feasible
+  trajectories for autonomous vehicles* :
+  https://www.researchgate.net/publication/318810853_The_kinematic_bicycle_model_A_consistent_model_for_planning_feasible_trajectories_for_autonomous_vehicles
+- les transparents *The Kinematic Bicycle Model* (cours Introduction to Self-Driving Cars) :
+  https://github.com/Vinohith/Self_Driving_Car_specialization/blob/master/Introduction_to_Self-Driving_Cars/Week_4/Slides/The-Kinematic-Bicycle-Model.pdf
 
 ### Yacine Bouleghlem
-*(à compléter par Yacine : traduire / expliquer le sujet, conception, écriture du code,
-débogage, commentaires et docstrings, diagramme UML)*
+Utilisation d'une IA pour m'aider sur ma partie (explication du sujet, conception,
+écriture du code, débogage et docstrings).
 
 ### Liam Bazabas-Ducap
-*(à compléter par Liam : traduire / expliquer le sujet, conception, écriture du code,
-débogage, commentaires et docstrings, diagramme UML)*
