@@ -99,3 +99,18 @@ class Mur(RoadTile):
         pygame.draw.line(surface, joint, (quart, moitie), (quart, tile_size), 2)
         pygame.draw.line(surface, joint, (3 * quart, moitie), (3 * quart, tile_size), 2)
         return surface
+
+class Boost(RoadTile):
+    """ Champignon boost posé sur la route : la voiture qui le ramasse est propulsée. """
+
+    def __init__(self, col, row):
+        super().__init__(col, row, (80, 80, 90), 1.0, 0.9, 0.9)
+
+    def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
+        """ Dessine un champignon (pied beige, chapeau violet à pois) sur la route. """
+        surface = super().get_sprite(tile_size)
+        t = tile_size
+        pygame.draw.rect(surface, (235, 220, 190), (t * 3 // 8, t // 2, t // 4, t * 3 // 8))
+        pygame.draw.ellipse(surface, (150, 60, 200), (t // 8, t // 5, t * 3 // 4, t * 2 // 5))
+        pygame.draw.circle(surface, (255, 230, 120), (t * 3 // 8, t * 3 // 8), t // 12)
+        pygame.draw.circle(surface, (255, 230, 120), (t * 5 // 8, t * 3 // 8), t // 12)
