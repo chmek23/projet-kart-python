@@ -159,8 +159,7 @@ class GameModel:
                 ligne_cp = self.checkpoints[cp_idx]
                 if case in ligne_cp :
                     self.car_checkpoints[i].add(cp_idx)
-                    angle_cp = getattr(car, "angle", 0)
-                    self.last_respawn[i] = (case[0], case[1], angle_cp)
+                    self.last_respawn[i] = (case[0], case[1], getattr(car, "angle", 0))
                     
             # Si elle passe sur la ligne d'arrivée après tous les points de passage : +1 tour
             if case in self.finish_line:
