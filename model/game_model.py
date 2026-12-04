@@ -41,6 +41,8 @@ class GameModel:
         self.car_laps: [0, 0]
         self.car_checkpoints: list[set[tuple[int, int]]] = []
 
+        self.last_respawn = [(7,1), (7,2)]
+
     def load_circuit(self, fichier="circuits/circuit1.txt") -> None:
         """ Crée le circuit à partir d'un fichier texte, puis place les voitures.
 
@@ -97,6 +99,8 @@ class GameModel:
         self.car_laps = [0, 0]
         self.car_checkpoints = [set(), set()]
 
+        self.last_respawn = [(7,1), (7,2)]
+
     def update(self) -> None:
         """ Déplace chaque voiture, et la fait réapparaître si elle tombe dans le vide
         ou sort de la carte, et la bloque si elle touche un mur."""
@@ -114,9 +118,13 @@ class GameModel:
             ancien_x, ancien_y = car.x, car.y
             car.update_position(terrain)
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
+            
             if tile is None or isinstance(tile, Vide):    # Hors de la carte ou sur du vide
-                car.respawn()
+                respawn_col, respawn_row = self.last_respawn[i]
+                car.x = respawn_col * TILE_SIZE + TILE_SIZE / 2
+                car.y = respawn_row * TILE_SIZE + TILE_SIZE / 2
                 continue    # La voiture est replacée : rien d'autre à vérifier
+                
             elif isinstance(tile, Mur):    # Contre un mur : la voiture reste à sa place
                 car.x, car.y = ancien_x, ancien_y
                 car.stop()
@@ -127,9 +135,8 @@ class GameModel:
                 ligne_cp = self.checkpoints[cp_idx]
                 if case in ligne_cp :
                     self.car_checkpoints[i].add(cp_idx)
-                    car.respawn_x = car.x   # Le vide renverra ici
-                    car.respawn_y = car.y
-                    car.respawn_angle = car.angle
+                    self.last_respawn[i] = case
+                    
             # Si elle passe sur la ligne d'arrivée après tous les points de passage : +1 tour
             if case in self.finish_line:
                 if len(self.car_checkpoints[i]) == len(self.checkpoints):
