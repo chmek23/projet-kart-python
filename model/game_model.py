@@ -1,10 +1,10 @@
 from constants import (
-    GRID_COLS, GRID_ROWS, TILE_SIZE,
+    GRID_COLS, GRID_ROWS, TILE_SIZE, FPS,
     GameState
 )
 from model.car import Car
 from model.circuit import Circuit
-from model.road_tile import Route, Herbe, Terre, Glace, Vide, Mur
+from model.road_tile import Route, Herbe, Terre, Glace, Vide, Mur, Boost
 
 
 class GameModel:
@@ -59,7 +59,7 @@ class GameModel:
         Chaque lettre du fichier est un terrain :
         R = route, H = herbe, T = terre, G = glace, V = vide, M = mur.
         """
-        terrains = {"R": Route, "H": Herbe, "T": Terre, "G": Glace, "V": Vide, "M": Mur}
+        terrains = {"R": Route, "H": Herbe, "T": Terre, "G": Glace, "V": Vide, "M": Mur, "B": Boost}
 
         with open(fichier) as f:
             lignes = f.readlines()
@@ -108,6 +108,8 @@ class GameModel:
         
         self.car_laps = [0, 0]
         self.car_checkpoints = [set(), set()]
+        self.boost_timers = [0, 0]   # Images de boost restantes pour chaque voiture
+        self.ramasses = []           # Champignons ramassés : [col, row, images avant de réapparaître]
 
         self.last_respawn = []
 
@@ -124,6 +126,7 @@ class GameModel:
     def update(self) -> None:
         """ Déplace chaque voiture, et la fait réapparaître si elle tombe dans le vide
         ou sort de la carte, et la bloque si elle touche un mur."""
+        dt = 1 / FPS    # Durée d'une image, en secondes
         if self.state != GameState.RACING or self.circuit is None:
             return
             
@@ -144,9 +147,22 @@ class GameModel:
 
         if self.go_timer > 0:
             self.go_timer = max(0.0, self.go_timer - dt)
-            
+                # Les champignons ramassés réapparaissent au bout de 5 secondes
+        encore = []
+        for champignon in self.ramasses:
+            champignon[2] -= 1
+            if champignon[2] == 0:
+                col, row = champignon[0], champignon[1]
+                self.circuit.grid[row][col] = Boost(col, row)
+            else:
+                encore.append(champignon)
+        self.ramasses = encore    
         for i in range(len(self.cars)) :
             car = self.cars[i]
+            if self.boost_timers[i] > 0:    # Boost en cours : la voiture garde une grande vitesse
+                self.boost_timers[i] -= 1
+                v_long, v_lat = car.get_local_speed()
+                car.set_local_speed(8, v_lat)
             terrain = self.circuit.get_tile_at_pixel(car.x, car.y)  # La case sous la voiture
             ancien_x, ancien_y = car.x, car.y
             car.update_position(terrain)
@@ -172,6 +188,10 @@ class GameModel:
             elif isinstance(tile, Mur):    # Contre un mur : la voiture reste à sa place
                 car.x, car.y = ancien_x, ancien_y
                 car.stop()
+            elif isinstance(tile, Boost):    # Champignon ramassé : boost de 1,5 seconde
+                self.boost_timers[i] = int(1.5 * FPS)
+                self.circuit.grid[tile.row][tile.col] = Route(tile.col, tile.row)
+                self.ramasses.append([tile.col, tile.row, 5 * FPS])
             case = (tile.col, tile.row)
             
             # Si la voiture passe sur un point de passage, on l'enregistre
