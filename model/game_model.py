@@ -44,7 +44,10 @@ class GameModel:
         self.car_laps: [0, 0]
         self.car_checkpoints: list[set[tuple[int, int]]] = []
 
-        self.last_respawn = [(7,1), (7,2)]
+        self.last_respawn = [
+            (7, 1, getattr(self.cars[0], "angle", 0)),
+            (7, 2, getattr(self.cars[1], "angle", 0)),
+        ]
 
     def load_circuit(self, fichier="circuits/circuit1.txt") -> None:
         """ Crée le circuit à partir d'un fichier texte, puis place les voitures.
@@ -126,6 +129,8 @@ class GameModel:
                 respawn_col, respawn_row = self.last_respawn[i]
                 car.x = respawn_col * TILE_SIZE + TILE_SIZE / 2
                 car.y = respawn_row * TILE_SIZE + TILE_SIZE / 2
+                if hasattr(car, "angle"):
+                    car.angle = respawn_angle
                 car.stop()
                 continue    # La voiture est replacée : rien d'autre à vérifier
                 
@@ -139,7 +144,8 @@ class GameModel:
                 ligne_cp = self.checkpoints[cp_idx]
                 if case in ligne_cp :
                     self.car_checkpoints[i].add(cp_idx)
-                    self.last_respawn[i] = case
+                    angle_cp = getattr(car, "angle", 0)
+                    self.last_respawn[i] = (case[0], case[1], angle_cp)
                     
             # Si elle passe sur la ligne d'arrivée après tous les points de passage : +1 tour
             if case in self.finish_line:
