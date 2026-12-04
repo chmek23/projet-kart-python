@@ -23,3 +23,9 @@ python3 main.py
 - Joueur 1 : Z/W (avancer), S (freiner), Q/A (gauche), D (droite)
 - Joueur 2 : flèches directionnelles
 
+
+## Déclaration d'usage de l'IA
+
+- **Yacine** : utilisation d'une IA pour m'aider sur ma partie (explication du sujet, conception, écriture du code, débogage et docstrings).
+- **Mehdi** : à compléter.
+- **Liam** : à compléter.
