@@ -114,3 +114,4 @@ class Boost(RoadTile):
         pygame.draw.ellipse(surface, (150, 60, 200), (t // 8, t // 5, t * 3 // 4, t * 2 // 5))
         pygame.draw.circle(surface, (255, 230, 120), (t * 3 // 8, t * 3 // 8), t // 12)
         pygame.draw.circle(surface, (255, 230, 120), (t * 5 // 8, t * 3 // 8), t // 12)
+        return surface
