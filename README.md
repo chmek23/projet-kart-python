@@ -113,7 +113,7 @@ Pour comprendre le modèle bicyclette utilisé pour le braquage, j'ai aussi cons
 ### Yacine Bouleghlem
 Utilisation d'une IA pour m'aider sur ma partie :
 
-- **Conception** : générer les modèles de circuits
+-  **Conception** : générer les modèles de circuits
 - **Écriture du code** : les terrains, la lecture des circuits, les murs et les champignons, relus, testés et adaptés
 - **Débogage** : recherche et correction d'erreurs
 - **Docstrings** : aide à la rédaction
