@@ -1,4 +1,7 @@
-from constants import GameState, GRID_ROWS, GRID_COLS
+from constants import (
+    GRID_COLS, GRID_ROWS, TILE_SIZE,
+    GameState
+)
 from model.car import Car
 from model.circuit import Circuit
 from model.road_tile import Route, Herbe, Terre, Glace, Vide, Mur
