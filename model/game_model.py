@@ -48,6 +48,10 @@ class GameModel:
             (7, 1, 0),
             (7, 2, 0),
         ]
+        
+        self.countdown_timer = 3.0
+        self.go_timer = 0.0
+        self.race_started = False
 
     def load_circuit(self, fichier="circuits/circuit1.txt") -> None:
         """ Crée le circuit à partir d'un fichier texte, puis place les voitures.
@@ -106,6 +110,10 @@ class GameModel:
         self.car_checkpoints = [set(), set()]
 
         self.last_respawn = []
+
+        self.countdown_timer = 3.0
+        self.go_timer = 0.0
+        self.race_started = False
         
         for car in self.cars:
             start_col = getattr(car, "start_col", 7)
@@ -123,6 +131,19 @@ class GameModel:
             for car in self.cars :
                 car.stop()
             return
+
+        if not self.race_started :
+            self.countdown_timer -= dt
+            if self.countdown_timer <= 0:
+                self.countdown_timer = 0.0
+                self.race_started = True
+                self.go_timer = 0.7
+            for car in self.cars:
+                car.stop()
+            return
+
+        if self.go_timer > 0:
+            self.go_timer = max(0.0, self.go_timer - dt)
             
         for i in range(len(self.cars)) :
             car = self.cars[i]
